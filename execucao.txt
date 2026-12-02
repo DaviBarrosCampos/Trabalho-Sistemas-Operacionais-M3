@@ -1,0 +1,34 @@
+
+=== Situacao A: acesso sem sincronizacao ===
+Proc1 (PID 1001): open("dados.txt") -> FD 3
+Proc1 (PID 1001, FD 3): read() -> 100
+Proc2 (PID 1002): open("dados.txt") -> FD 4
+Proc2 (PID 1002, FD 4): read() -> 100
+Proc1 (PID 1001): atualiza para 150
+Proc1 (PID 1001, FD 3): write() <- 150; arquivo agora tem 150
+Proc1 (PID 1001): close(FD 3) "dados.txt"
+Proc1 (PID 1001): finalizou sua operacao
+Proc2 (PID 1002): atualiza para 130
+Proc2 (PID 1002, FD 4): write() <- 130; arquivo agora tem 130
+Proc2 (PID 1002): close(FD 4) "dados.txt"
+Proc2 (PID 1002): finalizou sua operacao
+Valor final sem sincronizacao: 130 (esperado: 180)
+
+=== Situacao B: acesso com exclusao mutua ===
+Proc1 (PID 1001): obtem o bloqueio mutuo
+Proc1 (PID 1001): open("dados.txt") -> FD 3
+Proc1 (PID 1001, FD 3): read() -> 100
+Proc1 (PID 1001): atualiza para 150
+Proc1 (PID 1001, FD 3): write() <- 150; arquivo agora tem 150
+Proc1 (PID 1001): close(FD 3) "dados.txt"
+Proc1 (PID 1001): finalizou sua operacao
+Proc1 (PID 1001): libera o bloqueio mutuo
+Proc2 (PID 1002): obtem o bloqueio mutuo
+Proc2 (PID 1002): open("dados.txt") -> FD 4
+Proc2 (PID 1002, FD 4): read() -> 150
+Proc2 (PID 1002): atualiza para 180
+Proc2 (PID 1002, FD 4): write() <- 180; arquivo agora tem 180
+Proc2 (PID 1002): close(FD 4) "dados.txt"
+Proc2 (PID 1002): finalizou sua operacao
+Proc2 (PID 1002): libera o bloqueio mutuo
+Valor final com sincronizacao: 180 (esperado: 180)
