@@ -14,10 +14,24 @@ g++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o simulador
 ./simulador
 ```
 
-O programa cria ou redefine o arquivo `dados.txt` em 100 e demonstra:
+O programa solicita no terminal o valor inicial e os incrementos dos processos:
 
-- **Situação A:** P1 e P2 iniciam lendo o mesmo valor, produzindo a condição de corrida e finalizando em 130.
-- **Situação B:** P1 obtém o bloqueio, lê, atualiza e grava 150; P2 obtém o bloqueio em seguida, lê 150 e grava 180.
+```text
+Valor inicial (padrao 100): 100
+Incremento do Proc1 (padrao 50): 50
+Incremento do Proc2 (padrao 30): 30
+```
+
+Também é possível passar os três valores pela entrada padrão:
+
+```bash
+printf "100\n50\n30\n" | ./simulador
+```
+
+O programa cria ou redefine o arquivo `dados.txt` com o valor informado e demonstra:
+
+- **Situação A:** P1 e P2 iniciam lendo o mesmo valor, produzindo a condição de corrida.
+- **Situação B:** P1 obtém o bloqueio e atualiza o arquivo; P2 obtém o bloqueio em seguida e aplica seu incremento ao valor já atualizado.
 
 ## Estrutura da implementação
 

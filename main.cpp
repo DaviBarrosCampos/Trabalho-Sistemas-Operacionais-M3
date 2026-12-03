@@ -120,17 +120,19 @@ void executarEtapa(Processo& processo, const std::string& nomeArquivo,
     }
 }
 
-void inicializarArquivo(const std::string& nomeArquivo) {
+void inicializarArquivo(const std::string& nomeArquivo, int valorInicial) {
     std::ofstream arquivo(nomeArquivo, std::ios::trunc);
-    arquivo << "100";
+    arquivo << valorInicial;
 }
 
-void executarSemSincronizacao(const std::string& nomeArquivo) {
+void executarSemSincronizacao(const std::string& nomeArquivo,
+                              int valorInicial, int incrementoP1,
+                              int incrementoP2) {
     std::cout << "\n=== Situacao A: acesso sem sincronizacao ===\n";
-    inicializarArquivo(nomeArquivo);
+    inicializarArquivo(nomeArquivo, valorInicial);
 
-    Processo p1{"Proc1", 1001, -1, 50};
-    Processo p2{"Proc2", 1002, -1, 30};
+    Processo p1{"Proc1", 1001, -1, incrementoP1};
+    Processo p2{"Proc2", 1002, -1, incrementoP2};
     int donoBloqueio = -1;
 
     // Intercalacao controlada que produz a condicao de corrida:
@@ -145,15 +147,18 @@ void executarSemSincronizacao(const std::string& nomeArquivo) {
     executarEtapa(p2, nomeArquivo, false, donoBloqueio);
 
     std::cout << "Valor final sem sincronizacao: " << lerValor(nomeArquivo)
-              << " (esperado: 180)\n";
+              << " (esperado com sincronizacao: "
+              << valorInicial + incrementoP1 + incrementoP2 << ")\n";
 }
 
-void executarComSincronizacao(const std::string& nomeArquivo) {
+void executarComSincronizacao(const std::string& nomeArquivo,
+                              int valorInicial, int incrementoP1,
+                              int incrementoP2) {
     std::cout << "\n=== Situacao B: acesso com exclusao mutua ===\n";
-    inicializarArquivo(nomeArquivo);
+    inicializarArquivo(nomeArquivo, valorInicial);
 
-    Processo p1{"Proc1", 1001, -1, 50};
-    Processo p2{"Proc2", 1002, -1, 30};
+    Processo p1{"Proc1", 1001, -1, incrementoP1};
+    Processo p2{"Proc2", 1002, -1, incrementoP2};
     int donoBloqueio = -1;
 
     // P1 executa a sequencia completa antes de P2 obter o bloqueio.
@@ -165,12 +170,46 @@ void executarComSincronizacao(const std::string& nomeArquivo) {
     }
 
     std::cout << "Valor final com sincronizacao: " << lerValor(nomeArquivo)
-              << " (esperado: 180)\n";
+              << " (esperado: "
+              << valorInicial + incrementoP1 + incrementoP2 << ")\n";
+}
+
+int lerInteiro(const std::string& descricao, int valorPadrao) {
+    std::string entrada;
+    std::cout << descricao << " (padrao " << valorPadrao << "): ";
+
+    if (!std::getline(std::cin, entrada)) {
+        return valorPadrao;
+    }
+
+    if (entrada.empty()) {
+        std::cout << "Usando " << valorPadrao << ".\n";
+        return valorPadrao;
+    }
+
+    try {
+        std::size_t caracteresProcessados = 0;
+        int valor = std::stoi(entrada, &caracteresProcessados);
+        if (caracteresProcessados == entrada.size()) {
+            return valor;
+        }
+    } catch (const std::invalid_argument&) {
+    } catch (const std::out_of_range&) {
+    }
+
+    std::cout << "Entrada invalida. Usando " << valorPadrao << ".\n";
+    return valorPadrao;
 }
 
 int main() {
     const std::string nomeArquivo = "dados.txt";
-    executarSemSincronizacao(nomeArquivo);
-    executarComSincronizacao(nomeArquivo);
+    std::cout << "Configure os valores da simulacao:\n";
+
+    int valorInicial = lerInteiro("Valor inicial", 100);
+    int incrementoP1 = lerInteiro("Incremento do Proc1", 50);
+    int incrementoP2 = lerInteiro("Incremento do Proc2", 30);
+
+    executarSemSincronizacao(nomeArquivo, valorInicial, incrementoP1, incrementoP2);
+    executarComSincronizacao(nomeArquivo, valorInicial, incrementoP1, incrementoP2);
     return 0;
 }
