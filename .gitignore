@@ -1,0 +1,24 @@
+# Binário do simulador (make / g++)
+/simulador
+
+# Artefatos de compilação C/C++
+*.o
+*.obj
+*.out
+*.exe
+
+# Ambiente virtual Python (gerar_relatorio.py)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+
+# Editores e SO
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
